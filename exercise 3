@@ -1,0 +1,75 @@
+Alice_Smith 85 90 78
+Bob_Jones 70 Error 90
+Chris_Lee 95 88 92
+Diana_Khan 60 55 58
+Ethan_Wong 40 50 45
+
+public class LowGradeException extends Exception {
+    public LowGradeException(String message) {
+        super(message);
+    }
+}
+import java.io.*;
+import java.util.*;
+
+public class GradebookProcessor {
+
+    public static void main(String[] args) {
+
+        System.out.println("Starting Processing...\n");
+
+        try (
+                Scanner fileScanner = new Scanner(new File("students.txt"));
+                PrintWriter writer = new PrintWriter("grades_report.txt")
+        ) {
+
+            while (fileScanner.hasNextLine()) {
+
+                String line = fileScanner.nextLine();
+                Scanner lineScanner = new Scanner(line);
+
+                try {
+                    String name = lineScanner.next();
+
+                    double score1 = Double.parseDouble(lineScanner.next());
+                    double score2 = Double.parseDouble(lineScanner.next());
+                    double score3 = Double.parseDouble(lineScanner.next());
+
+                    double average = (score1 + score2 + score3) / 3.0;
+
+                    if (average < 60) {
+                        throw new LowGradeException("Average below 60");
+                    }
+
+                    writer.printf("Student: %s | Average: %.2f%n", name, average);
+
+                } catch (NumberFormatException | NoSuchElementException e) {
+                    System.out.println("Warning: Invalid data found. Skipping line -> " + line);
+                } catch (LowGradeException e) {
+                    double avg = calculateSafeAverage(line);
+                    writer.printf("Student: %s | Average: %.2f | Warning: Low Grade%n",
+                            line.split(" ")[0], avg);
+                }
+
+                lineScanner.close();
+            }
+
+        } catch (FileNotFoundException e) {
+            System.out.println("Error: students.txt file not found.");
+        } finally {
+            System.out.println("\nProcessing Complete");
+        }
+    }
+
+    private static double calculateSafeAverage(String line) {
+        try {
+            String[] parts = line.split(" ");
+            double s1 = Double.parseDouble(parts[1]);
+            double s2 = Double.parseDouble(parts[2]);
+            double s3 = Double.parseDouble(parts[3]);
+            return (s1 + s2 + s3) / 3.0;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+}
